@@ -1,0 +1,49 @@
+# BRATS 2021 Configuration for nnUNet-style Brain Tumor Segmentation
+
+data:
+  root_dir: "D:/BRATS2021"
+  image_size: [128, 128, 128]
+  in_channels: 4  # T1, T1ce, T2, FLAIR
+  out_channels: 3  # WT, TC, ET
+  val_split: 0.2
+  augmentation: true
+  modalities: ["T1", "T1ce", "T2", "FLAIR"]
+
+model:
+  name: "nnUNet"
+  base_filters: 32
+  deep_supervision: true
+  norm: "InstanceNorm"
+
+training:
+  batch_size: 2
+  epochs: 250
+  learning_rate: 0.001
+  weight_decay: 3e-5
+  min_lr: 1e-6
+  optimizer: "AdamW"
+  scheduler: "CosineAnnealingLR"
+  early_stopping_patience: 30
+  gradient_clip: 1.0
+  num_workers: 4
+  fold: 0  # 5-fold cross-validation
+
+loss:
+  name: "DiceCE"
+  dice_weight: 0.5
+  ce_weight: 0.5
+
+augmentation:
+  rotation: 15
+  flip: true
+  zoom: [0.9, 1.1]
+  brightness: 0.1
+  contrast: 0.1
+  gaussian_noise: 0.01
+
+logging:
+  log_dir: "logs"
+  checkpoint_dir: "checkpoints"
+  save_interval: 5
+
+seed: 42
