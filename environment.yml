@@ -1,0 +1,22 @@
+name: brats
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pytorch=2.6
+  - torchvision
+  - pytorch-cuda=12.4
+  - numpy
+  - scipy
+  - matplotlib
+  - tqdm
+  - pyyaml
+  - pip
+  - pip:
+    - nnunetv2
+    - nibabel
+    - pandas
+    - pytest

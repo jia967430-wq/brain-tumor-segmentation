@@ -1,0 +1,29 @@
+project:
+  name: brain-tumor-segmentation
+  primary_pipeline: nnUNetv2
+
+paths:
+  repo_root: "D:/brain-tumor-segmentation"
+  nnUNet_raw: "D:/nnUNet_raw"
+  nnUNet_preprocessed: "D:/nnUNet_preprocessed"
+  nnUNet_results: "D:/brain-tumor-segmentation/nnUNet_results"
+
+dataset:
+  dataset_id: "001"
+  dataset_name: "Dataset001_BraTS"
+  file_ending: ".nii.gz"
+
+training:
+  config: "3d_fullres"
+  trainer: "nnUNetTrainer"
+  folds: [0, 1, 2, 3, 4]
+  continue_training: true
+  nnUNet_n_proc_DA: 1
+  hd95_every: 1
+  hd95_val_batches: 20
+  hd95_full_every: 10
+
+inference:
+  checkpoint: "checkpoint_best.pth"
+  tile_step_size: 0.5
+  use_tta: true

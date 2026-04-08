@@ -16,3 +16,11 @@ data/ISIC*/
 /data/train/
 data/val/
 data/test/
+
+# local nnUNet artifacts
+nnUNet_results/
+nnUNet_preprocessed/
+nnUNet_raw/
+
+# misc
+*.tmp
