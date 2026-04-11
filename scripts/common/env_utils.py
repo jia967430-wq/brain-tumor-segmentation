@@ -4,7 +4,7 @@ from typing import Dict
 
 
 def get_repo_root() -> Path:
-    return Path(os.environ.get("BTS_REPO_ROOT", Path(__file__).resolve().parents[1]))
+    return Path(os.environ.get("BTS_REPO_ROOT", Path(__file__).resolve().parents[2]))
 
 
 def build_nnunet_env(root: Path) -> Dict[str, str]:

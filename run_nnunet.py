@@ -4,7 +4,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from scripts.env_utils import build_nnunet_env, get_repo_root
+if __package__ is None or __package__ == "":
+    sys.path.append(str(Path(__file__).resolve().parent))
+
+from scripts.common.env_utils import build_nnunet_env, get_repo_root
 
 
 def _run(cmd, env):

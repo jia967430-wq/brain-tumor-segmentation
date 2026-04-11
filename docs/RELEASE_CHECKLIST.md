@@ -34,3 +34,6 @@
 ## Blocking Gate (Must finish before public release claim)
 
 - [ ] folds 1-4 completed and summarized (mean/std Dice + HD95)
+- [ ] 2.5D tail-window stability documented (mean/std Dice + HD95) with artifact links
+- [ ] `docs/ADVISOR_REPORT.md` and `docs/DEFICIENCY_CLOSURE.md` updated in final pre-release pass
+- [ ] `docs/EVIDENCE_5FOLD.md` shows Evidence complete = YES

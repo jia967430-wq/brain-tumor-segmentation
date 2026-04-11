@@ -7,11 +7,11 @@ First structured nnUNetv2-focused release candidate for BraTS tumor segmentation
 ## Included
 
 - Unified pipeline entry: `run_nnunet.py`
-- Resilient training manager: `scripts/train_nnunet_full.py`
+- Resilient training manager: `scripts/training/train_nnunet_full.py`
 - Monitoring utility: `scripts/monitor_nnunet.py`
 - Metrics export utility: `scripts/export_training_metrics.py`
-- Practical inference CLI for real 3D cases: `scripts/segment_3d_medical.py`
-- Ablation launcher: `scripts/launch_ablation.py`
+- Practical inference CLI for real 3D cases: `scripts/inference/segment_3d_medical.py`
+- Ablation launcher: `scripts/training/launch_ablation.py`
 - CI + tests + project governance docs
 
 ## Cleanup

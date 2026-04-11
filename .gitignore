@@ -24,3 +24,6 @@ nnUNet_raw/
 
 # misc
 *.tmp
+
+# generated demo/eval outputs
+outputs/

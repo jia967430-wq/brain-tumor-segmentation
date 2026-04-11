@@ -1,12 +1,18 @@
 import csv
 import os
 import re
+import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 
+if __package__ is None or __package__ == "":
+    sys.path.append(str(Path(__file__).resolve().parents[1]))
 
-ROOT = Path(os.environ.get("BTS_REPO_ROOT", Path(__file__).resolve().parents[1]))
+from scripts.common.env_utils import get_repo_root
+
+
+ROOT = get_repo_root()
 DATASET_NAME = os.environ.get("NNUNET_DATASET_NAME", "Dataset001_BraTS")
 CONFIG = os.environ.get("NNUNET_CONFIG", "3d_fullres")
 TRAINER = os.environ.get("NNUNET_TRAINER", "nnUNetTrainer")

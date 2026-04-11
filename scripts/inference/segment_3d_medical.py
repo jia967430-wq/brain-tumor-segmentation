@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,6 +13,12 @@ import matplotlib.pyplot as plt
 import nibabel as nib
 import numpy as np
 import torch
+from scipy import ndimage
+
+if __package__ is None or __package__ == "":
+    sys.path.append(str(Path(__file__).resolve().parents[2]))
+
+from scripts.common.env_utils import get_repo_root
 
 
 @dataclass
@@ -22,7 +29,7 @@ class CaseInfo:
 
 
 def _repo_root() -> Path:
-    return Path(os.environ.get("BTS_REPO_ROOT", Path(__file__).resolve().parents[1]))
+    return get_repo_root()
 
 
 def _sanitize_case_id(raw: str) -> str:
@@ -159,9 +166,18 @@ def _compute_volumes(seg_path: Path) -> Dict[str, float]:
 
     ncr = seg == 1
     ed = seg == 2
-    et = seg == 4
+    # Some nnUNet outputs use consecutive labels {0,1,2,3} for BraTS classes.
+    # Treat label 3 as ET when label 4 is absent.
+    if np.any(seg == 4):
+        et = seg == 4
+        et_label = 4
+    else:
+        et = seg == 3
+        et_label = 3
     wt = seg > 0
     tc = np.logical_or(seg == 1, seg == 4)
+    if et_label == 3:
+        tc = np.logical_or(seg == 1, seg == 3)
 
     return {
         "voxel_spacing_mm": [float(spacing[0]), float(spacing[1]), float(spacing[2])],
@@ -173,7 +189,77 @@ def _compute_volumes(seg_path: Path) -> Dict[str, float]:
             "NCR": vol_ml(ncr),
             "ED": vol_ml(ed),
         },
+        "label_mapping": {"NCR": 1, "ED": 2, "ET": et_label},
     }
+
+
+def _postprocess_labels(
+    seg: np.ndarray,
+    min_component_voxels: int = 0,
+    keep_largest_per_label: bool = False,
+) -> Tuple[np.ndarray, Dict[str, Dict[str, int]]]:
+    out = seg.copy()
+    stats: Dict[str, Dict[str, int]] = {}
+
+    present_labels = sorted(int(x) for x in np.unique(out) if int(x) > 0)
+    for lb in present_labels:
+        mask = out == lb
+        if not np.any(mask):
+            stats[str(lb)] = {"components_before": 0, "components_after": 0, "removed_voxels": 0}
+            continue
+
+        cc, num = ndimage.label(mask)
+        if num == 0:
+            stats[str(lb)] = {"components_before": 0, "components_after": 0, "removed_voxels": 0}
+            continue
+
+        keep = np.zeros(num + 1, dtype=bool)
+        keep[0] = False
+        removed_voxels = 0
+
+        sizes = np.bincount(cc.ravel(), minlength=num + 1)
+        if keep_largest_per_label:
+            largest = int(np.argmax(sizes[1:])) + 1
+            keep[largest] = True
+        else:
+            keep[1:] = True
+
+        if min_component_voxels > 0:
+            for idx in range(1, num + 1):
+                if sizes[idx] < min_component_voxels:
+                    keep[idx] = False
+
+        drop = ~keep[cc]
+        removed_voxels = int(np.sum(mask & drop))
+        out[mask & drop] = 0
+
+        comps_after = 0
+        if np.any(out == lb):
+            _, comps_after = ndimage.label(out == lb)
+        stats[str(lb)] = {
+            "components_before": int(num),
+            "components_after": int(comps_after),
+            "removed_voxels": removed_voxels,
+        }
+
+    return out, stats
+
+
+def _postprocess_segmentation_file(
+    seg_path: Path,
+    min_component_voxels: int = 0,
+    keep_largest_per_label: bool = False,
+) -> Dict[str, Dict[str, int]]:
+    nii = nib.load(str(seg_path))
+    seg = nii.get_fdata().astype(np.int16)
+    pp_seg, stats = _postprocess_labels(
+        seg,
+        min_component_voxels=min_component_voxels,
+        keep_largest_per_label=keep_largest_per_label,
+    )
+    if not np.array_equal(pp_seg, seg):
+        nib.save(nib.Nifti1Image(pp_seg.astype(np.int16), nii.affine, nii.header), str(seg_path))
+    return stats
 
 
 def _normalize_img(x: np.ndarray) -> np.ndarray:
@@ -194,6 +280,7 @@ def _overlay_rgb(base: np.ndarray, seg: np.ndarray) -> np.ndarray:
     colors = {
         1: np.array([1.0, 0.85, 0.1], dtype=np.float32),
         2: np.array([0.2, 0.6, 1.0], dtype=np.float32),
+        3: np.array([1.0, 0.2, 0.2], dtype=np.float32),
         4: np.array([1.0, 0.2, 0.2], dtype=np.float32),
     }
     alpha = 0.45
@@ -300,9 +387,24 @@ def run_inference(args: argparse.Namespace) -> None:
         seg_path = seg_dir / f"{c.case_id}.nii.gz"
         if not seg_path.exists():
             continue
+
+        post_stats: Optional[Dict[str, Dict[str, int]]] = None
+        if args.postprocess_min_component_voxels > 0 or args.postprocess_keep_largest_per_label:
+            post_stats = _postprocess_segmentation_file(
+                seg_path,
+                min_component_voxels=args.postprocess_min_component_voxels,
+                keep_largest_per_label=args.postprocess_keep_largest_per_label,
+            )
+
         report = _compute_volumes(seg_path)
         report["case_id"] = c.case_id
         report["segmentation_path"] = str(seg_path)
+        report["postprocess"] = {
+            "enabled": bool(post_stats is not None),
+            "min_component_voxels": int(args.postprocess_min_component_voxels),
+            "keep_largest_per_label": bool(args.postprocess_keep_largest_per_label),
+            "stats": post_stats,
+        }
 
         report_path = rep_dir / f"{c.case_id}_report.json"
         with open(report_path, "w", encoding="utf-8") as f:
@@ -320,6 +422,7 @@ def run_inference(args: argparse.Namespace) -> None:
                 "WT_ml": report["volumes_ml"]["WT"],
                 "TC_ml": report["volumes_ml"]["TC"],
                 "ET_ml": report["volumes_ml"]["ET"],
+                "postprocess": report["postprocess"],
             }
         )
 
@@ -358,6 +461,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--staging-dir", type=str, default=None, help="Optional custom staging folder")
     p.add_argument("--keep-staging", action="store_true")
     p.add_argument("--verbose", action="store_true")
+    p.add_argument(
+        "--postprocess-min-component-voxels",
+        type=int,
+        default=0,
+        help="Remove predicted connected components smaller than this voxel count (0 disables)",
+    )
+    p.add_argument(
+        "--postprocess-keep-largest-per-label",
+        action="store_true",
+        help="Keep only largest connected component for each tumor label (1/2/4)",
+    )
     return p
 
 

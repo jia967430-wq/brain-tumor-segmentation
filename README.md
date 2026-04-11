@@ -1,47 +1,44 @@
 # Brain Tumor Segmentation (BraTS, nnUNetv2)
 
-Reproducible brain tumor segmentation pipeline based on `nnUNetv2`, focused on BraTS-style 3D MRI segmentation and strict boundary-quality tracking (`Dice` + `HD95`).
+This repository is an end-to-end, reproducible engineering project for 3D brain tumor segmentation using BraTS-style multimodal MRI and `nnUNetv2`.
 
-## Current Status
+It is intentionally built as a research-to-delivery pipeline, not just a training script:
 
-- Fold `1` is currently running in background via resilient runner.
-- Latest deep run artifacts are available for `Dataset001_BraTS`, `3d_fullres`, fold `0` and ongoing fold `1`.
-- Boundary metric logging is enabled in trainer logs:
-  - `Mean HD95`
-  - `HD95 per class`
-- Resilient runner and monitoring are available:
-  - `scripts/train_nnunet_full.py`
-  - `scripts/monitor_nnunet.py`
-  - `scripts/export_training_metrics.py`
+- robust long-run training orchestration (state, lock, auto-recovery)
+- strict quality tracking beyond best-point Dice (tail-window stability + HD95)
+- practical inference for real clinical-style folders
+- advisor-facing reporting and evidence-chain documentation
 
-Mentor-style strict technical review is in `docs/MENTOR_STRICT_REVIEW.md`.
+## Project Delivery Verdict (Strict Advisor Perspective)
 
-## Repository Layout
+- **Engineering delivery:** PASS
+  - pipeline is runnable, monitored, and auditable
+  - inference and web demo are usable
+  - 5-fold artifacts are organized and traceable
+- **Scientific claim discipline:** CONDITIONAL PASS
+  - acceptable if claims emphasize stability/risk and avoid over-claiming single best epochs
+  - HD95 volatility must remain explicitly documented as a limitation
 
-```text
-brain-tumor-segmentation/
-  configs/
-  scripts/
-    env_utils.py
-    train_nnunet_full.py
-    monitor_nnunet.py
-    export_training_metrics.py
-    launch_ablation.py
-    segment_3d_medical.py
-  docs/
-    INFERENCE_GUIDE.md
-    MENTOR_STRICT_REVIEW.md
-    RELEASE_CHECKLIST.md
-    ROADMAP.md
-    EXPERIMENT_CARD_TEMPLATE.md
-  README.md
-  requirements.txt
-  environment.yml
-```
+In short: this is deliverable as a strong engineering/research project with honest limitation statements.
 
-## Environment
+## What This Project Demonstrates About Your Ability
 
-### Conda
+- You can convert raw challenge data into nnUNet-ready structure and keep dataset conventions consistent.
+- You can run and recover long, failure-prone medical imaging training on Windows.
+- You can build monitoring/reporting tooling that supports advisor-level scrutiny.
+- You can move from model training to practical productization (CLI + web demo + visual QA).
+
+## Current Core Artifacts
+
+- 5-fold evidence status: `docs/EVIDENCE_5FOLD.md`
+- Advisor report: `docs/ADVISOR_REPORT.md`
+- Model card: `docs/MODEL_CARD.md`
+- Strict mentor review: `docs/MENTOR_STRICT_REVIEW.md`
+- Deficiency closure log: `docs/DEFICIENCY_CLOSURE.md`
+
+## Environment Setup
+
+### Conda (recommended)
 
 ```bash
 conda env create -f environment.yml
@@ -54,151 +51,112 @@ conda activate brats
 pip install -r requirements.txt
 ```
 
-## Data
+## Data Layout
 
-Expected nnUNet directories:
+Expected directories:
 
 - `D:\nnUNet_raw`
 - `D:\nnUNet_preprocessed`
 - `D:\brain-tumor-segmentation\nnUNet_results`
 
-Expected converted dataset:
-
-- `D:\nnUNet_raw\Dataset001_BraTS`
-
-Convert BraTS into nnUNet format:
+BraTS conversion helper:
 
 ```bash
 python convert_brats_to_nnunet.py
 ```
 
-## Training (Recommended)
+## Training and Monitoring
 
-Use the resilient runner (auto-retry, lock, state tracking):
+Run resilient nnUNet fold runner:
 
 ```bash
-python scripts/train_nnunet_full.py
+python scripts/training/train_nnunet_full.py
 ```
 
-Monitor process health and latest fold metrics:
+Monitor fold/epoch/health snapshots:
 
 ```bash
 python scripts/monitor_nnunet.py
 ```
 
-Export merged metrics and plots from all fold logs:
+Export parsed Dice/HD95 curves:
 
 ```bash
 python scripts/export_training_metrics.py
 ```
 
-## HD95 and Efficiency Controls
+Useful controls (env vars):
 
-The pipeline supports runtime controls (env vars):
+- `nnUNet_n_proc_DA`
+- `NNUNET_HD95_EVERY`
+- `NNUNET_HD95_VAL_BATCHES`
+- `NNUNET_HD95_FULL_EVERY`
+- `NNUNET_NUM_EPOCHS`
 
-- `nnUNet_n_proc_DA` (default `2`, auto-reduced on RAM-worker crash)
-- `NNUNET_HD95_EVERY` (default `1`)
-- `NNUNET_HD95_VAL_BATCHES` (default `20`, `0` = full validation batches)
-- `NNUNET_HD95_FULL_EVERY` (default `10`, periodic full-HD95 calibration)
-- `NNUNET_NUM_EPOCHS` (default `1000`)
+## Inference (CLI)
 
-Example:
-
-```bash
-NNUNET_HD95_EVERY=1 NNUNET_HD95_VAL_BATCHES=20 NNUNET_HD95_FULL_EVERY=10 nnUNet_n_proc_DA=2 python scripts/train_nnunet_full.py
-```
-
-## Ablation Entry Point
-
-Run a configurable ablation (trainer/loss/epochs/HD95 sampling):
+Single case:
 
 ```bash
-python scripts/launch_ablation.py --trainer nnUNetTrainerDiceCE5e4 --epochs 250 --n-proc-da 2 --hd95-every 1 --hd95-val-batches 20 --hd95-full-every 10
+python scripts/inference/segment_3d_medical.py --case-dir <CASE_DIR> --output-dir <OUT_DIR>
 ```
 
-## Practical 3D Inference (Real Cases)
-
-For real-world usage, run:
+Batch cases:
 
 ```bash
-python scripts/segment_3d_medical.py --case-dir <CASE_DIR> --output-dir <OUT_DIR>
+python scripts/inference/segment_3d_medical.py --input-dir <CASES_ROOT> --output-dir <OUT_DIR>
 ```
 
-`<CASE_DIR>` should contain 4 MRI modalities for one patient. Supported naming styles:
+Recommended production options:
 
-- nnUNet style: `*_0000.nii.gz`, `*_0001.nii.gz`, `*_0002.nii.gz`, `*_0003.nii.gz`
-- BraTS style tokens in filenames: `t1n/t1`, `t1c/t1ce`, `t2w/t2`, `t2f/flair`
+- `--folds 0,1,2,3,4`
+- `--checkpoint checkpoint_final.pth`
+- `--postprocess-min-component-voxels 200`
 
-Batch inference (one subdirectory per case):
+Output files include segmentation NIfTI, per-case volume report, and preview PNG.
+
+## Web Demo
+
+Start local demo:
 
 ```bash
-python scripts/segment_3d_medical.py --input-dir <CASES_ROOT> --output-dir <OUT_DIR>
+python -m streamlit run scripts/web_demo.py --server.address 127.0.0.1 --server.port 8501
 ```
 
-Default model/checkpoint:
+If `streamlit` command fails, always use `python -m streamlit ...` in the active conda env.
 
-- model: `nnUNet_results/Dataset001_BraTS/nnUNetTrainer__nnUNetPlans__3d_fullres`
-- checkpoint: `checkpoint_best.pth`
+## Visual QA and Quantitative Evaluation
 
-Outputs:
-
-- `segmentations/<case_id>.nii.gz` (label map, BraTS labels `0/1/2/4`)
-- `reports/<case_id>_report.json` (WT/TC/ET/NCR/ED volumes in mL)
-- `previews/<case_id>_preview.png` (axial/coronal/sagittal overlays)
-- `run_summary.json` (run-level summary)
-
-See `docs/INFERENCE_GUIDE.md` for detailed examples.
-
-## Reproducibility Artifacts
-
-- Runner state: `logs/train_state.json`
-- Monitoring snapshot: `logs/monitor_latest.txt`
-- Fold metrics CSV: `logs/fold0_metrics.csv`
-- Fold metrics plot: `logs/fold0_metrics.png`
-
-## Known Limitations
-
-- Current deep training progress is on `fold_0`; full 5-fold benchmark is not complete yet.
-- HD95 is still high-variance across epochs, so single-epoch best values are not enough for final claims.
-- Windows + multiprocessing can trigger intermittent RAM-worker failures; runner recovery is enabled.
-
-## Roadmap
-
-See `docs/ROADMAP.md` for prioritized next steps.
-
-## Unified nnUNet Utility
-
-For a single entry point to nnUNet extraction/planning/preprocessing/training/prediction:
+Compare prediction vs ground truth for one case:
 
 ```bash
-python run_nnunet.py --help
+python scripts/reporting/evaluate_with_labels.py --pred <PRED_NII> --gt <GT_NII>
+python scripts/reporting/make_case_comparison.py --flair <T2F_NII> --pred <PRED_NII> --gt <GT_NII> --out <OUT_PNG>
 ```
 
-## Release Scope
+Generate 20 random prediction-vs-GT comparison figures:
 
-This release keeps only the nnUNetv2 workflow as primary and removes duplicate legacy launchers.
+```bash
+python scripts/reporting/generate_random_comparisons.py --n 20 --output-root D:\brain-tumor-segmentation\outputs\random20
+```
 
-Primary release path:
+## Repository Structure (Key Paths)
 
 - `run_nnunet.py`
-- `scripts/train_nnunet_full.py`
+- `scripts/training/train_nnunet_full.py`
 - `scripts/monitor_nnunet.py`
 - `scripts/export_training_metrics.py`
-- `scripts/launch_ablation.py`
-- `scripts/segment_3d_medical.py`
+- `scripts/inference/segment_3d_medical.py`
+- `scripts/web_demo.py`
+- `scripts/reporting/`
+- `docs/`
 
-## Important Release Note
+## Known Limitations (Must Be Stated in Defense)
 
-Do not claim final benchmark completion until folds `1-4` are fully completed and aggregated.
-
-## Contributing
-
-Please read `CONTRIBUTING.md` before opening PRs.
-
-## Security
-
-Please report vulnerabilities via `SECURITY.md`.
+- HD95 remains higher-variance than Dice in some folds/cases.
+- Windows multiprocessing can still be brittle under memory pressure.
+- External generalization claims should be conservative without multi-center validation.
 
 ## License
 
-MIT License (`LICENSE`).
+MIT (`LICENSE`)

@@ -20,7 +20,7 @@ Current status:
 
 ## What Was Improved
 
-1. Generalized runner checks in `scripts/train_nnunet_full.py`:
+1. Generalized runner checks in `scripts/training/train_nnunet_full.py`:
    - supports `NNUNET_DATASET_NAME`
    - optional strict dataset-size check (`NNUNET_STRICT_DATASET_CHECK`)
 2. Improved metric export in `scripts/export_training_metrics.py`:
@@ -44,6 +44,27 @@ Current status:
 1. Full 5-fold experiment matrix is still incomplete.
 2. HD95 variance remains high; single-epoch minima are not final evidence.
 3. Need experiment manifests (seed, commit hash, env, command) for each major run.
+
+## New Strict Findings (2026-04-10)
+
+1. **Documentation-state mismatch**: README claimed fold1 running while fold1 was paused by user instruction.
+2. **Scope drift risk**: execution occasionally continued fold-related actions after explicit stop instruction.
+3. **2.5D vs 2D wording inconsistency**: comparison text partially said "2D" while pipeline is 2.5D.
+4. **Windows process control fragility**: inline PowerShell parsing errors caused avoidable control noise.
+5. **Memory-risk configuration**: auto-tuned worker/cache settings could trigger DataLoader MemoryError on Windows.
+
+### Corrections Applied
+
+- README current-status wording corrected to reflect paused fold runner.
+- Comparison report normalized to 2.5D terminology.
+- 2.5D target generation aligned with 2.5D context supervision.
+- .learnings tracking files added and populated for recurrence control.
+
+### Immediate Hard Requirements
+
+1. Keep fold runner paused until user explicitly re-enables.
+2. Continue 2.5D training with memory-safe profile and rolling stability reporting.
+3. Treat tail-window metrics as first-class release metrics (not best-point-only).
 
 ## Required Next Milestones
 

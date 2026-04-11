@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 
 
-ROOT = Path(os.environ.get("BTS_REPO_ROOT", Path(__file__).resolve().parents[1]))
+ROOT = Path(os.environ.get("BTS_REPO_ROOT", Path(__file__).resolve().parents[2]))
 RAW = Path(os.environ.get("nnUNet_raw", r"D:\nnUNet_raw"))
 PRE = Path(os.environ.get("nnUNet_preprocessed", r"D:\nnUNet_preprocessed"))
 RES = ROOT / "nnUNet_results"
@@ -95,7 +95,7 @@ def preflight_env_or_die(state):
 
 def load_state():
     if STATE_PATH.exists():
-        with open(STATE_PATH, "r", encoding="utf-8") as f:
+        with open(STATE_PATH, "r", encoding="utf-8-sig") as f:
             return json.load(f)
     return {
         "started_at": datetime.now().isoformat(timespec="seconds"),
@@ -146,6 +146,7 @@ def acquire_lock():
                     text=True,
                     encoding="utf-8",
                     errors="ignore",
+                    timeout=5,
                 ).strip()
                 if out and "train_nnunet_full.py" in out:
                     stale = False
@@ -372,6 +373,9 @@ def main():
         for fold in target_folds:
             if fold in state.get("completed_folds", []):
                 continue
+            if os.environ.get("NNUNET_RUNNER_PAUSED", "0").strip() in {"1", "true", "True"}:
+                log_event(state, "Runner paused by NNUNET_RUNNER_PAUSED=1")
+                break
             ok = train_fold(env, fold, state)
             if not ok:
                 log_event(state, f"Abort: fold {fold} exceeded retry budget")

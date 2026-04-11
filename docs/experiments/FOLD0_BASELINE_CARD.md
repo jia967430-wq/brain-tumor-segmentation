@@ -23,7 +23,7 @@
 ## Command
 
 ```bash
-python scripts/train_nnunet_full.py
+python scripts/training/train_nnunet_full.py
 ```
 
 ## Runtime Config

@@ -20,3 +20,4 @@ dependencies:
     - nibabel
     - pandas
     - pytest
+    - streamlit

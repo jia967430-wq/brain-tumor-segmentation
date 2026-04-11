@@ -2,12 +2,18 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
 
+if __package__ is None or __package__ == "":
+    sys.path.append(str(Path(__file__).resolve().parents[1]))
 
-ROOT = Path(os.environ.get("BTS_REPO_ROOT", Path(__file__).resolve().parents[1]))
+from scripts.common.env_utils import get_repo_root
+
+
+ROOT = get_repo_root()
 DATASET_NAME = os.environ.get("NNUNET_DATASET_NAME", "Dataset001_BraTS")
 CONFIG = os.environ.get("NNUNET_CONFIG", "3d_fullres")
 TRAINER = os.environ.get("NNUNET_TRAINER", "nnUNetTrainer")
@@ -138,7 +144,7 @@ def main():
     print("=== nnUNet Monitor ===")
     st = {}
     if STATE.exists():
-        st = json.loads(STATE.read_text(encoding="utf-8"))
+        st = json.loads(STATE.read_text(encoding="utf-8-sig"))
         print("Current fold:", st.get("current_fold"))
         print("Completed folds:", st.get("completed_folds"))
         print("Last heartbeat:", st.get("last_heartbeat_at"))
