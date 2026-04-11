@@ -1,30 +1,19 @@
-import numpy as np
+from pathlib import Path
 
-from scripts.inference.segment_3d_medical import _postprocess_labels
-
-
-def test_remove_small_components_only():
-    seg = np.zeros((8, 8, 8), dtype=np.int16)
-    seg[1:4, 1:4, 1:4] = 1
-    seg[6, 6, 6] = 1
-
-    out, stats = _postprocess_labels(seg, min_component_voxels=5, keep_largest_per_label=False)
-
-    assert out[6, 6, 6] == 0
-    assert int((out == 1).sum()) == 27
-    assert stats["1"]["components_before"] == 2
-    assert stats["1"]["components_after"] == 1
-    assert stats["1"]["removed_voxels"] == 1
+from scripts.inference.segment_3d_medical import _compute_volumes
 
 
-def test_keep_largest_component_per_label():
-    seg = np.zeros((8, 8, 8), dtype=np.int16)
-    seg[1:4, 1:4, 1:4] = 4
-    seg[5:7, 5:7, 5:7] = 4
+def test_compute_volumes_supports_et_label_3(tmp_path: Path):
+    import nibabel as nib
+    import numpy as np
 
-    out, stats = _postprocess_labels(seg, min_component_voxels=0, keep_largest_per_label=True)
+    arr = np.zeros((6, 6, 6), dtype=np.int16)
+    arr[1:3, 1:3, 1:3] = 1
+    arr[3:5, 3:5, 3:5] = 2
+    arr[2:4, 2:4, 2:4] = 3
+    p = tmp_path / "seg.nii.gz"
+    nib.save(nib.Nifti1Image(arr, np.eye(4)), str(p))
 
-    assert int((out == 4).sum()) == 27
-    assert stats["4"]["components_before"] == 2
-    assert stats["4"]["components_after"] == 1
-    assert stats["4"]["removed_voxels"] == 8
+    out = _compute_volumes(p)
+    assert out["label_mapping"]["ET"] == 3
+    assert out["volumes_ml"]["ET"] > 0.0

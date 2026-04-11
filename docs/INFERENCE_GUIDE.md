@@ -51,8 +51,6 @@ Accepted forms:
 - `--checkpoint checkpoint_final.pth` to use finalized per-fold checkpoints
 - `--disable-tta` for faster inference (lower robustness)
 - `--device cpu` when no CUDA device is available
-- `--postprocess-min-component-voxels 200` to suppress tiny false-positive fragments
-- `--postprocess-keep-largest-per-label` to keep one connected component per tumor label
 
 Example:
 
@@ -61,8 +59,7 @@ python scripts/inference/segment_3d_medical.py \
   --input-dir D:\\cases_root \
   --output-dir D:\\brain-tumor-segmentation\\outputs\\ensemble \
   --folds 0,1,2,3,4 \
-  --checkpoint checkpoint_final.pth \
-  --postprocess-min-component-voxels 200
+  --checkpoint checkpoint_final.pth
 ```
 
 ## 5. Output Interpretation
@@ -83,4 +80,4 @@ Run an interactive local app:
 streamlit run scripts/web_demo.py
 ```
 
-The demo lets you set case folder, folds, checkpoint, and postprocessing options, then shows WT/TC/ET volumes and preview overlays.
+The demo lets you set case folder, folds, checkpoint, and runtime options, then shows WT/TC/ET volumes and preview overlays.

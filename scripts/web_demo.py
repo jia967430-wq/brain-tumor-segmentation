@@ -20,8 +20,6 @@ def _run_case(
     device: str,
     tile_step_size: float,
     disable_tta: bool,
-    min_component_voxels: int,
-    keep_largest_per_label: bool,
 ) -> Path:
     parser = build_parser()
     args = parser.parse_args(
@@ -49,8 +47,6 @@ def _run_case(
     )
     if disable_tta:
         args.disable_tta = True
-    args.postprocess_min_component_voxels = int(min_component_voxels)
-    args.postprocess_keep_largest_per_label = bool(keep_largest_per_label)
     run_inference(args)
     return Path(output_dir) / "run_summary.json"
 
@@ -58,7 +54,7 @@ def _run_case(
 def main() -> None:
     st.set_page_config(page_title="Brain Tumor Segmentation Demo", layout="wide")
     st.title("Brain Tumor Segmentation Demo")
-    st.caption("nnUNetv2 BraTS inference with optional connected-component postprocessing")
+    st.caption("nnUNetv2 BraTS inference for single-case folder testing")
 
     default_model = str(
         Path("nnUNet_results") / "Dataset001_BraTS" / "nnUNetTrainer__nnUNetPlans__3d_fullres"
@@ -76,10 +72,6 @@ def main() -> None:
         device = st.selectbox("Device", [default_device, "cpu", "cuda"])
         tile_step_size = st.slider("Tile step size", min_value=0.3, max_value=0.9, value=0.5, step=0.1)
         disable_tta = st.checkbox("Disable TTA (faster, less robust)", value=False)
-        min_component_voxels = st.number_input(
-            "Postprocess: min component voxels", min_value=0, max_value=20000, value=200, step=50
-        )
-        keep_largest_per_label = st.checkbox("Postprocess: keep largest component per label", value=False)
 
     run_btn = st.button("Run Segmentation", type="primary")
     if run_btn:
@@ -94,8 +86,6 @@ def main() -> None:
                     device=device,
                     tile_step_size=tile_step_size,
                     disable_tta=disable_tta,
-                    min_component_voxels=int(min_component_voxels),
-                    keep_largest_per_label=keep_largest_per_label,
                 )
             except Exception as exc:
                 st.error(f"Inference failed: {exc}")

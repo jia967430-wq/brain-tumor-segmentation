@@ -3,6 +3,23 @@
 This repo is my practical BraTS segmentation workflow built around `nnUNetv2`.
 It is designed for two things: reproducible experiments and usable inference output.
 
+## Quick Results (for advisors/interviewers)
+
+- **5-fold evidence completed:** `5/5` folds with metrics and final checkpoints (`docs/EVIDENCE_5FOLD.md`)
+- **Main model track:** nnUNet 3D full-res (`scripts/training/train_nnunet_full.py`)
+- **Comparison model track:** 2.5D slice baseline (`scripts/training/train_2d_slice_baseline.py`)
+- **Practical deliverable:** local web demo + CLI inference (`scripts/web_demo.py`, `scripts/inference/segment_3d_medical.py`)
+- **Visual QC evidence:** random prediction-vs-GT comparison pipeline (`scripts/reporting/generate_random_comparisons.py`)
+
+## First 3 Minutes Review Path
+
+If you only have a few minutes, check these files in order:
+
+1. `docs/EVIDENCE_5FOLD.md` (cross-fold completion and per-fold metrics)
+2. `docs/COMPARISON_2D_vs_nnUNet.md` (3D vs 2.5D trade-off)
+3. `docs/ADVISOR_REPORT.md` (strict strengths/risks judgment)
+4. `scripts/web_demo.py` (usable demo entry point)
+
 Important: this project is **not** only nnUNet.
 It has two model tracks plus a demo layer:
 
@@ -24,9 +41,19 @@ What is included:
 
 - Completed fold orchestration and evidence reporting pipeline.
 - Built scripts to inspect stability and export consolidated training metrics.
-- Added postprocessing for tiny connected-component false positives.
 - Added one-click style visual QA scripts for side-by-side prediction/GT comparison.
 - Added a web demo (`streamlit`) for non-command-line usage.
+
+## Deliverables Snapshot
+
+| Area | What is delivered | Where to check |
+|---|---|---|
+| Cross-fold evidence | 5-fold metrics and checkpoint coverage | `docs/EVIDENCE_5FOLD.md` |
+| Model comparison | 3D nnUNet vs 2.5D speed/quality trade-off | `docs/COMPARISON_2D_vs_nnUNet.md` |
+| Reproducibility | runner state/lock/recovery + monitor/export scripts | `scripts/training/train_nnunet_full.py`, `scripts/monitor_nnunet.py` |
+| Inference utility | single/batch NIfTI inference + volume reports | `scripts/inference/segment_3d_medical.py` |
+| Demo usability | interactive local demo for case testing | `scripts/web_demo.py` |
+| Visual quality check | prediction-vs-GT comparison generation | `scripts/reporting/make_case_comparison.py` |
 
 Main evidence files:
 
@@ -128,7 +155,6 @@ Recommended production options:
 
 - `--folds 0,1,2,3,4`
 - `--checkpoint checkpoint_final.pth`
-- `--postprocess-min-component-voxels 200`
 
 Output files include segmentation NIfTI, per-case volume report, and preview PNG.
 
