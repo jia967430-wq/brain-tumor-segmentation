@@ -1,0 +1,28 @@
+{
+  "nnunet": {
+    "epochs": 39,
+    "best_dice": 0.8907000000000002,
+    "best_hd95": 2.7173,
+    "tail_dice_mean": 0.8679666666666668,
+    "tail_dice_std": 0.01154319424307384,
+    "tail_hd95_mean": 8.676779999999999,
+    "tail_hd95_std": 4.286693904350997,
+    "mean_epoch_time": 807.451794871795
+  },
+  "practical_25d": {
+    "eval_points": 1,
+    "best_dice": 0.7078007459640503,
+    "best_hd95": 17.362220764160156,
+    "tail_dice_mean": 0.676516056060791,
+    "tail_dice_std": 0.0,
+    "tail_hd95_mean": 27.534597396850582,
+    "tail_hd95_std": 0.0,
+    "mean_epoch_time": 83.93464580774307
+  },
+  "quality_score": {
+    "nnunet": 0.19343820846490353,
+    "practical_25d": 0.04059199920514295
+  },
+  "recommended_model_for_advisor": "nnUNet 3D",
+  "selection_rule": "tail-window composite (dice_mean, hd95_mean, hd95_std, epoch_time)"
+}

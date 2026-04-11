@@ -1,0 +1,32 @@
+{
+  "nnunet": {
+    "best_dice": 0.8907000000000002,
+    "best_dice_epoch": 31,
+    "best_hd95": 2.7173,
+    "best_hd95_epoch": 53,
+    "mean_epoch_time": 779.9909259259259,
+    "tail10_dice_mean": 0.8679666666666668,
+    "tail10_dice_std": 0.012167595093952217,
+    "tail10_hd95_mean": 8.676779999999999,
+    "tail10_hd95_std": 4.518572123236376
+  },
+  "slice2d": {
+    "best_dice": 0.7078007459640503,
+    "best_dice_epoch": 20,
+    "best_hd95": 17.362220764160156,
+    "best_hd95_epoch": 20,
+    "mean_epoch_time": 83.93464580774307,
+    "peak_vram": 1.1291499137878418,
+    "train_cases": 220,
+    "eval_cases": 12,
+    "tail10_dice_mean": 0.4209841191768646,
+    "tail10_dice_std": 0.23822914063930511,
+    "tail10_hd95_mean": 67.39442443847656,
+    "tail10_hd95_std": 48.41252899169922
+  },
+  "delta": {
+    "best_dice_2d_minus_nnunet": -0.18289925403594987,
+    "best_hd95_nnunet_minus_2d": -14.644920764160156,
+    "epoch_time_2d_minus_nnunet": -696.0562801181828
+  }
+}

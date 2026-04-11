@@ -1,0 +1,243 @@
+
+#######################################################################
+Please cite the following paper when using nnU-Net:
+Isensee, F., Jaeger, P. F., Kohl, S. A., Petersen, J., & Maier-Hein, K. H. (2021). nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation. Nature methods, 18(2), 203-211.
+#######################################################################
+ 
+2026-04-08 12:56:37.639547: do_dummy_2d_data_aug: False 
+2026-04-08 12:56:37.641526: Using splits from existing split file: D:\nnUNet_preprocessed\Dataset001_BraTS\splits_final.json 
+2026-04-08 12:56:37.645006: The split file contains 5 splits. 
+2026-04-08 12:56:37.645006: Desired fold for training: 0 
+2026-04-08 12:56:37.645983: This split has 1000 training and 251 validation cases. 
+
+This is the configuration used by this training:
+Configuration name: 3d_fullres
+ {'data_identifier': 'nnUNetPlans_3d_fullres', 'preprocessor_name': 'DefaultPreprocessor', 'batch_size': 2, 'patch_size': [128, 128, 128], 'median_image_size_in_voxels': [140.0, 171.0, 137.0], 'spacing': [1.0, 1.0, 1.0], 'normalization_schemes': ['ZScoreNormalization', 'ZScoreNormalization', 'ZScoreNormalization', 'ZScoreNormalization'], 'use_mask_for_norm': [True, True, True, True], 'resampling_fn_data': 'resample_data_or_seg_to_shape', 'resampling_fn_seg': 'resample_data_or_seg_to_shape', 'resampling_fn_data_kwargs': {'is_seg': False, 'order': 3, 'order_z': 0, 'force_separate_z': None}, 'resampling_fn_seg_kwargs': {'is_seg': True, 'order': 1, 'order_z': 0, 'force_separate_z': None}, 'resampling_fn_probabilities': 'resample_data_or_seg_to_shape', 'resampling_fn_probabilities_kwargs': {'is_seg': False, 'order': 1, 'order_z': 0, 'force_separate_z': None}, 'architecture': {'network_class_name': 'dynamic_network_architectures.architectures.unet.PlainConvUNet', 'arch_kwargs': {'n_stages': 6, 'features_per_stage': [32, 64, 128, 256, 320, 320], 'conv_op': 'torch.nn.modules.conv.Conv3d', 'kernel_sizes': [[3, 3, 3], [3, 3, 3], [3, 3, 3], [3, 3, 3], [3, 3, 3], [3, 3, 3]], 'strides': [[1, 1, 1], [2, 2, 2], [2, 2, 2], [2, 2, 2], [2, 2, 2], [2, 2, 2]], 'n_conv_per_stage': [2, 2, 2, 2, 2, 2], 'n_conv_per_stage_decoder': [2, 2, 2, 2, 2], 'conv_bias': True, 'norm_op': 'torch.nn.modules.instancenorm.InstanceNorm3d', 'norm_op_kwargs': {'eps': 1e-05, 'affine': True}, 'dropout_op': None, 'dropout_op_kwargs': None, 'nonlin': 'torch.nn.LeakyReLU', 'nonlin_kwargs': {'inplace': True}}, '_kw_requires_import': ['conv_op', 'norm_op', 'dropout_op', 'nonlin']}, 'batch_dice': False} 
+ 
+These are the global plan.json settings:
+ {'dataset_name': 'Dataset001_BraTS', 'plans_name': 'nnUNetPlans', 'original_median_spacing_after_transp': [1.0, 1.0, 1.0], 'original_median_shape_after_transp': [140, 171, 137], 'image_reader_writer': 'SimpleITKIO', 'transpose_forward': [0, 1, 2], 'transpose_backward': [0, 1, 2], 'experiment_planner_used': 'ExperimentPlanner', 'label_manager': 'LabelManager', 'foreground_intensity_properties_per_channel': {'0': {'max': 95242.25, 'mean': 871.817626953125, 'median': 407.0, 'min': 0.10992202162742615, 'percentile_00_5': 55.0, 'percentile_99_5': 5825.0, 'std': 2023.5322265625}, '1': {'max': 1905559.25, 'mean': 1698.2081298828125, 'median': 552.0, 'min': 0.0, 'percentile_00_5': 47.0, 'percentile_99_5': 8322.0, 'std': 18787.43359375}, '2': {'max': 4438107.0, 'mean': 2141.347412109375, 'median': 738.0, 'min': 0.0, 'percentile_00_5': 110.0, 'percentile_99_5': 10396.0, 'std': 45159.5390625}, '3': {'max': 580014.3125, 'mean': 995.4389038085938, 'median': 512.3143920898438, 'min': 0.0, 'percentile_00_5': 108.0, 'percentile_99_5': 11925.0, 'std': 4629.88232421875}}} 
+ 
+2026-04-08 12:57:01.308956: Unable to plot network architecture: 
+2026-04-08 12:57:01.308956: No module named 'hiddenlayer' 
+2026-04-08 12:57:01.375499:  
+2026-04-08 12:57:01.375499: Epoch 31 
+2026-04-08 12:57:01.376476: Current learning rate: 0.00972 
+2026-04-08 13:11:40.858346: train_loss -0.7423 
+2026-04-08 13:11:40.858849: val_loss -0.7745 
+2026-04-08 13:11:40.859850: Pseudo dice [np.float32(0.8768), np.float32(0.8937), np.float32(0.9016)] 
+2026-04-08 13:11:40.859850: Mean HD95 5.4705 
+2026-04-08 13:11:40.860850: HD95 per class [np.float32(10.6929), np.float32(3.8116), np.float32(1.9071)] 
+2026-04-08 13:11:40.860850: Epoch time: 879.48 s 
+2026-04-08 13:11:40.861850: Yayy! New best EMA pseudo Dice: 0.8518000245094299 
+2026-04-08 13:11:41.952082:  
+2026-04-08 13:11:41.952082: Epoch 32 
+2026-04-08 13:11:41.953082: Current learning rate: 0.00971 
+2026-04-08 13:25:10.446667: train_loss -0.7355 
+2026-04-08 13:25:10.447667: val_loss -0.7553 
+2026-04-08 13:25:10.448668: Pseudo dice [np.float32(0.8293), np.float32(0.8876), np.float32(0.9021)] 
+2026-04-08 13:25:10.449170: Mean HD95 15.4938 
+2026-04-08 13:25:10.449170: HD95 per class [np.float32(40.1414), np.float32(2.7872), np.float32(3.553)] 
+2026-04-08 13:25:10.450171: Epoch time: 808.5 s 
+2026-04-08 13:25:10.450171: Yayy! New best EMA pseudo Dice: 0.8539000153541565 
+2026-04-08 13:25:11.583769:  
+2026-04-08 13:25:11.583769: Epoch 33 
+2026-04-08 13:25:11.584769: Current learning rate: 0.0097 
+2026-04-08 13:38:27.807169: train_loss -0.7403 
+2026-04-08 13:38:27.807169: val_loss -0.7081 
+2026-04-08 13:38:27.808169: Pseudo dice [np.float32(0.8248), np.float32(0.8505), np.float32(0.8868)] 
+2026-04-08 13:38:27.809169: Mean HD95 10.3071 
+2026-04-08 13:38:27.809169: HD95 per class [np.float32(19.8982), np.float32(6.2868), np.float32(4.7364)] 
+2026-04-08 13:38:27.810169: Epoch time: 796.23 s 
+2026-04-08 13:38:27.811170: Yayy! New best EMA pseudo Dice: 0.8539999723434448 
+2026-04-08 13:38:28.783294:  
+2026-04-08 13:38:28.784294: Epoch 34 
+2026-04-08 13:38:28.785295: Current learning rate: 0.00969 
+2026-04-08 13:51:49.624706: train_loss -0.7275 
+2026-04-08 13:51:49.624706: val_loss -0.7276 
+2026-04-08 13:51:49.625706: Pseudo dice [np.float32(0.7956), np.float32(0.8602), np.float32(0.8823)] 
+2026-04-08 13:51:49.626706: Mean HD95 8.318 
+2026-04-08 13:51:49.626706: HD95 per class [np.float32(5.0852), np.float32(4.6514), np.float32(15.2175)] 
+2026-04-08 13:51:49.627707: Epoch time: 800.84 s 
+2026-04-08 13:51:50.374920:  
+2026-04-08 13:51:50.374920: Epoch 35 
+2026-04-08 13:51:50.375921: Current learning rate: 0.00968 
+2026-04-08 14:05:03.696415: train_loss -0.7454 
+2026-04-08 14:05:03.697414: val_loss -0.8022 
+2026-04-08 14:05:03.697414: Pseudo dice [np.float32(0.8632), np.float32(0.8827), np.float32(0.9066)] 
+2026-04-08 14:05:03.698415: Mean HD95 2.8995 
+2026-04-08 14:05:03.698918: HD95 per class [np.float32(2.2341), np.float32(5.0453), np.float32(1.419)] 
+2026-04-08 14:05:03.698918: Epoch time: 793.32 s 
+2026-04-08 14:05:03.699920: Yayy! New best EMA pseudo Dice: 0.8562999963760376 
+2026-04-08 14:05:04.683986:  
+2026-04-08 14:05:04.683986: Epoch 36 
+2026-04-08 14:05:04.684987: Current learning rate: 0.00968 
+2026-04-08 14:18:40.610276: train_loss -0.7431 
+2026-04-08 14:18:40.611276: val_loss -0.769 
+2026-04-08 14:18:40.611276: Pseudo dice [np.float32(0.8799), np.float32(0.8859), np.float32(0.9025)] 
+2026-04-08 14:18:40.612276: Mean HD95 8.3256 
+2026-04-08 14:18:40.612276: HD95 per class [np.float32(18.0513), np.float32(2.6261), np.float32(4.2995)] 
+2026-04-08 14:18:40.613276: Epoch time: 815.93 s 
+2026-04-08 14:18:40.614277: Yayy! New best EMA pseudo Dice: 0.8596000075340271 
+2026-04-08 14:18:41.613756:  
+2026-04-08 14:18:41.614756: Epoch 37 
+2026-04-08 14:18:41.615756: Current learning rate: 0.00967 
+2026-04-08 14:32:17.258105: train_loss -0.7332 
+2026-04-08 14:32:17.258105: val_loss -0.7706 
+2026-04-08 14:32:17.259105: Pseudo dice [np.float32(0.8578), np.float32(0.8822), np.float32(0.8984)] 
+2026-04-08 14:32:17.259105: Mean HD95 6.9441 
+2026-04-08 14:32:17.260105: HD95 per class [np.float32(11.672), np.float32(5.014), np.float32(4.1463)] 
+2026-04-08 14:32:17.261105: Epoch time: 815.65 s 
+2026-04-08 14:32:17.261607: Yayy! New best EMA pseudo Dice: 0.8615999817848206 
+2026-04-08 14:32:18.259686:  
+2026-04-08 14:32:18.259686: Epoch 38 
+2026-04-08 14:32:18.259686: Current learning rate: 0.00966 
+2026-04-08 14:45:35.790748: train_loss -0.7495 
+2026-04-08 14:45:35.791748: val_loss -0.7442 
+2026-04-08 14:45:35.792748: Pseudo dice [np.float32(0.8389), np.float32(0.8774), np.float32(0.9068)] 
+2026-04-08 14:45:35.793749: Mean HD95 11.9153 
+2026-04-08 14:45:35.793749: HD95 per class [np.float32(26.2357), np.float32(3.7534), np.float32(5.7568)] 
+2026-04-08 14:45:35.794749: Epoch time: 797.53 s 
+2026-04-08 14:45:35.795749: Yayy! New best EMA pseudo Dice: 0.8629000186920166 
+2026-04-08 14:45:36.787116:  
+2026-04-08 14:45:36.788116: Epoch 39 
+2026-04-08 14:45:36.789116: Current learning rate: 0.00965 
+2026-04-08 14:58:39.787455: train_loss -0.749 
+2026-04-08 14:58:39.787455: val_loss -0.7287 
+2026-04-08 14:58:39.788958: Pseudo dice [np.float32(0.8257), np.float32(0.8693), np.float32(0.8781)] 
+2026-04-08 14:58:39.788958: Mean HD95 3.6873 
+2026-04-08 14:58:39.789963: HD95 per class [np.float32(3.9752), np.float32(3.8046), np.float32(3.2821)] 
+2026-04-08 14:58:39.790963: Epoch time: 783.0 s 
+2026-04-08 14:58:40.967549:  
+2026-04-08 14:58:40.968549: Epoch 40 
+2026-04-08 14:58:40.969549: Current learning rate: 0.00964 
+2026-04-08 15:12:29.595490: train_loss -0.7474 
+2026-04-08 15:12:29.595490: val_loss -0.7189 
+2026-04-08 15:12:29.596489: Pseudo dice [np.float32(0.7696), np.float32(0.8446), np.float32(0.8822)] 
+2026-04-08 15:12:29.597490: Mean HD95 11.4955 
+2026-04-08 15:12:29.599491: HD95 per class [np.float32(20.42), np.float32(4.8276), np.float32(9.239)] 
+2026-04-08 15:12:29.600491: Epoch time: 828.63 s 
+2026-04-08 15:12:30.186920:  
+2026-04-08 15:12:30.186920: Epoch 41 
+2026-04-08 15:12:30.187920: Current learning rate: 0.00963 
+2026-04-08 15:25:55.581956: train_loss -0.7443 
+2026-04-08 15:25:55.582956: val_loss -0.7807 
+2026-04-08 15:25:55.583956: Pseudo dice [np.float32(0.8644), np.float32(0.8826), np.float32(0.905)] 
+2026-04-08 15:25:55.583956: Mean HD95 11.2205 
+2026-04-08 15:25:55.584956: HD95 per class [np.float32(17.2944), np.float32(7.1002), np.float32(9.2669)] 
+2026-04-08 15:25:55.584956: Epoch time: 805.4 s 
+2026-04-08 15:25:56.243211:  
+2026-04-08 15:25:56.244210: Epoch 42 
+2026-04-08 15:25:56.245211: Current learning rate: 0.00962 
+2026-04-08 15:39:17.216080: train_loss -0.7468 
+2026-04-08 15:39:17.217080: val_loss -0.7512 
+2026-04-08 15:39:17.218080: Pseudo dice [np.float32(0.8746), np.float32(0.8716), np.float32(0.8978)] 
+2026-04-08 15:39:17.218080: Mean HD95 15.8464 
+2026-04-08 15:39:17.218080: HD95 per class [np.float32(25.7672), np.float32(5.327), np.float32(16.4452)] 
+2026-04-08 15:39:17.219583: Epoch time: 800.97 s 
+2026-04-08 15:39:17.219583: Yayy! New best EMA pseudo Dice: 0.8636999726295471 
+2026-04-08 15:39:18.188104:  
+2026-04-08 15:39:18.188104: Epoch 43 
+2026-04-08 15:39:18.189104: Current learning rate: 0.00961 
+2026-04-08 15:52:26.184847: train_loss -0.7522 
+2026-04-08 15:52:26.184847: val_loss -0.7764 
+2026-04-08 15:52:26.185847: Pseudo dice [np.float32(0.8609), np.float32(0.8591), np.float32(0.9062)] 
+2026-04-08 15:52:26.186847: Mean HD95 6.654 
+2026-04-08 15:52:26.186847: HD95 per class [np.float32(9.9683), np.float32(7.2029), np.float32(2.7909)] 
+2026-04-08 15:52:26.187848: Epoch time: 788.0 s 
+2026-04-08 15:52:26.187848: Yayy! New best EMA pseudo Dice: 0.8648999929428101 
+2026-04-08 15:52:27.165237:  
+2026-04-08 15:52:27.166237: Epoch 44 
+2026-04-08 15:52:27.167238: Current learning rate: 0.0096 
+2026-04-08 16:05:56.586063: train_loss -0.7569 
+2026-04-08 16:05:56.587064: val_loss -0.7714 
+2026-04-08 16:05:56.588064: Pseudo dice [np.float32(0.8134), np.float32(0.8977), np.float32(0.9105)] 
+2026-04-08 16:05:56.588064: Mean HD95 14.0698 
+2026-04-08 16:05:56.589064: HD95 per class [np.float32(26.1806), np.float32(4.8863), np.float32(11.1424)] 
+2026-04-08 16:05:56.590064: Epoch time: 809.42 s 
+2026-04-08 16:05:56.590064: Yayy! New best EMA pseudo Dice: 0.8658000230789185 
+2026-04-08 16:05:57.538765:  
+2026-04-08 16:05:57.539765: Epoch 45 
+2026-04-08 16:05:57.540765: Current learning rate: 0.00959 
+2026-04-08 16:19:47.972268: train_loss -0.7447 
+2026-04-08 16:19:47.973269: val_loss -0.7657 
+2026-04-08 16:19:47.973269: Pseudo dice [np.float32(0.8337), np.float32(0.8702), np.float32(0.8962)] 
+2026-04-08 16:19:47.974269: Mean HD95 4.2228 
+2026-04-08 16:19:47.974269: HD95 per class [np.float32(4.5815), np.float32(4.7132), np.float32(3.3736)] 
+2026-04-08 16:19:47.975269: Epoch time: 830.43 s 
+2026-04-08 16:19:47.976269: Yayy! New best EMA pseudo Dice: 0.8658999800682068 
+2026-04-08 16:19:48.983450:  
+2026-04-08 16:19:48.984450: Epoch 46 
+2026-04-08 16:19:48.984450: Current learning rate: 0.00959 
+2026-04-08 16:33:26.863790: train_loss -0.7438 
+2026-04-08 16:33:26.863790: val_loss -0.7674 
+2026-04-08 16:33:26.864790: Pseudo dice [np.float32(0.8569), np.float32(0.874), np.float32(0.9014)] 
+2026-04-08 16:33:26.864790: Mean HD95 3.823 
+2026-04-08 16:33:26.865790: HD95 per class [np.float32(4.4926), np.float32(4.9864), np.float32(1.99)] 
+2026-04-08 16:33:26.866791: Epoch time: 817.88 s 
+2026-04-08 16:33:26.866791: Yayy! New best EMA pseudo Dice: 0.8669999837875366 
+2026-04-08 16:33:28.032855:  
+2026-04-08 16:33:28.033855: Epoch 47 
+2026-04-08 16:33:28.033855: Current learning rate: 0.00958 
+2026-04-08 16:47:33.329571: train_loss -0.7427 
+2026-04-08 16:47:33.329571: val_loss -0.7243 
+2026-04-08 16:47:33.330572: Pseudo dice [np.float32(0.8047), np.float32(0.8375), np.float32(0.8877)] 
+2026-04-08 16:47:33.331075: Mean HD95 9.4665 
+2026-04-08 16:47:33.331075: HD95 per class [np.float32(5.4777), np.float32(3.9784), np.float32(18.9435)] 
+2026-04-08 16:47:33.332076: Epoch time: 845.3 s 
+2026-04-08 16:47:34.021891:  
+2026-04-08 16:47:34.022891: Epoch 48 
+2026-04-08 16:47:34.023891: Current learning rate: 0.00957 
+2026-04-08 17:00:53.924625: train_loss -0.7539 
+2026-04-08 17:00:53.925625: val_loss -0.729 
+2026-04-08 17:00:53.925625: Pseudo dice [np.float32(0.8419), np.float32(0.8532), np.float32(0.9007)] 
+2026-04-08 17:00:53.926625: Mean HD95 15.0489 
+2026-04-08 17:00:53.926625: HD95 per class [np.float32(27.4875), np.float32(6.4666), np.float32(11.1927)] 
+2026-04-08 17:00:53.927625: Epoch time: 799.9 s 
+2026-04-08 17:00:54.631216:  
+2026-04-08 17:00:54.631216: Epoch 49 
+2026-04-08 17:00:54.632217: Current learning rate: 0.00956 
+2026-04-08 17:14:40.325917: train_loss -0.771 
+2026-04-08 17:14:40.326917: val_loss -0.7783 
+2026-04-08 17:14:40.327917: Pseudo dice [np.float32(0.8678), np.float32(0.8904), np.float32(0.9024)] 
+2026-04-08 17:14:40.327917: Mean HD95 5.2804 
+2026-04-08 17:14:40.328917: HD95 per class [np.float32(10.1204), np.float32(3.933), np.float32(1.7879)] 
+2026-04-08 17:14:40.329917: Epoch time: 825.7 s 
+2026-04-08 17:14:41.312684:  
+2026-04-08 17:14:41.313684: Epoch 50 
+2026-04-08 17:14:41.313684: Current learning rate: 0.00955 
+2026-04-08 17:28:18.129016: train_loss -0.7742 
+2026-04-08 17:28:18.129519: val_loss -0.7356 
+2026-04-08 17:28:18.130520: Pseudo dice [np.float32(0.825), np.float32(0.8738), np.float32(0.8898)] 
+2026-04-08 17:28:18.130520: Mean HD95 11.6367 
+2026-04-08 17:28:18.130520: HD95 per class [np.float32(12.1872), np.float32(7.0927), np.float32(15.6301)] 
+2026-04-08 17:28:18.132023: Epoch time: 816.82 s 
+2026-04-08 17:28:18.865360:  
+2026-04-08 17:28:18.865360: Epoch 51 
+2026-04-08 17:28:18.866373: Current learning rate: 0.00954 
+2026-04-08 17:41:41.947706: train_loss -0.7556 
+2026-04-08 17:41:41.948706: val_loss -0.7658 
+2026-04-08 17:41:41.948706: Pseudo dice [np.float32(0.8339), np.float32(0.8643), np.float32(0.9017)] 
+2026-04-08 17:41:41.949706: Mean HD95 8.0973 
+2026-04-08 17:41:41.949706: HD95 per class [np.float32(10.6954), np.float32(3.9855), np.float32(9.6109)] 
+2026-04-08 17:41:41.950706: Epoch time: 803.08 s 
+2026-04-08 17:41:42.643949:  
+2026-04-08 17:41:42.644949: Epoch 52 
+2026-04-08 17:41:42.645949: Current learning rate: 0.00953 
+2026-04-08 17:55:30.403173: train_loss -0.7574 
+2026-04-08 17:55:30.405174: val_loss -0.7416 
+2026-04-08 17:55:30.405174: Pseudo dice [np.float32(0.7921), np.float32(0.8623), np.float32(0.9203)] 
+2026-04-08 17:55:30.406174: Mean HD95 12.4051 
+2026-04-08 17:55:30.406678: HD95 per class [np.float32(22.0183), np.float32(5.1703), np.float32(10.0268)] 
+2026-04-08 17:55:30.407180: Epoch time: 827.76 s 
+2026-04-08 17:55:31.430915:  
+2026-04-08 17:55:31.430915: Epoch 53 
+2026-04-08 17:55:31.431916: Current learning rate: 0.00952 
+2026-04-08 18:09:23.626385: train_loss -0.741 
+2026-04-08 18:09:23.627385: val_loss -0.7803 
+2026-04-08 18:09:23.627385: Pseudo dice [np.float32(0.8342), np.float32(0.895), np.float32(0.9063)] 
+2026-04-08 18:09:23.628385: Mean HD95 2.7173 
+2026-04-08 18:09:23.628385: HD95 per class [np.float32(3.4543), np.float32(2.4365), np.float32(2.2611)] 
+2026-04-08 18:09:23.629385: Epoch time: 832.2 s 
+2026-04-08 18:09:24.333602:  
+2026-04-08 18:09:24.334603: Epoch 54 
+2026-04-08 18:09:24.334603: Current learning rate: 0.00951 

@@ -64,6 +64,27 @@ Main evidence files:
 - `logs/analysis/five_fold_evidence.json`
 - `outputs/random20/comparisons/` (local visual QA outputs, not tracked in git)
 
+## Published Training Artifacts (for deep review)
+
+To help advisors inspect the actual training process, this repo publishes representative logs/results from each fold and the 2.5D track:
+
+- 3D fold logs:
+  - `nnUNet_results/Dataset001_BraTS/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_0/training_log_2026_4_8_12_56_36.txt`
+  - `nnUNet_results/Dataset001_BraTS/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_1/training_log_2026_4_10_11_34_11.txt`
+  - `nnUNet_results/Dataset001_BraTS/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_2/training_log_2026_4_10_17_07_40.txt`
+  - `nnUNet_results/Dataset001_BraTS/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_3/training_log_2026_4_10_21_13_52.txt`
+  - `nnUNet_results/Dataset001_BraTS/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_4/training_log_2026_4_11_08_24_19.txt`
+- exported monitoring/results:
+  - `logs/fold0_metrics.csv`
+  - `logs/fold0_metrics.png`
+  - `logs/train_state.json`
+  - `logs/analysis/five_fold_evidence.json`
+- 2.5D artifacts:
+  - `logs/2d_practical/fold_0/history.csv`
+  - `logs/2d_practical/fold_0/summary.json`
+  - `logs/2d_practical/fold_0/comparison_report.json`
+  - `logs/2d_practical/fold_0/comparison_dashboard.png`
+
 ## Model Tracks
 
 ### 1) nnUNet 3D (primary)
