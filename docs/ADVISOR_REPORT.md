@@ -10,6 +10,7 @@
 1. Training/inference/reporting are connected as one workflow, not isolated scripts.
 2. 5-fold evidence artifacts exist and are traceable (`docs/EVIDENCE_5FOLD.md`).
 3. Practical usability exists (CLI inference, web demo, visual comparison scripts).
+4. The project includes both a 3D main model and a 2.5D comparison track (`docs/COMPARISON_2D_vs_nnUNet.md`).
 
 ## What is weak
 

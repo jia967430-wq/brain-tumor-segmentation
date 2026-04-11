@@ -3,11 +3,20 @@
 This repo is my practical BraTS segmentation workflow built around `nnUNetv2`.
 It is designed for two things: reproducible experiments and usable inference output.
 
+Important: this project is **not** only nnUNet.
+It has two model tracks plus a demo layer:
+
+- 3D nnUNet (main model track)
+- 2.5D slice model (efficiency/robustness comparison track)
+- Web demo for case-folder inference and quick visual inspection
+
 What is included:
 
 - long-run training runner with lock/state/recovery on Windows
 - fold monitoring and metric export (`Dice` + `HD95`, not only best epoch)
 - inference CLI for real case folders (4 MRI modalities)
+- 2.5D practical baseline training pipeline
+- 3D vs 2.5D comparison reporting
 - local web demo for quick testing
 - visual comparison tools (prediction vs GT overlays)
 
@@ -24,8 +33,25 @@ Main evidence files:
 - `docs/EVIDENCE_5FOLD.md`
 - `docs/ADVISOR_REPORT.md`
 - `docs/MODEL_CARD.md`
+- `docs/COMPARISON_2D_vs_nnUNet.md`
 - `logs/analysis/five_fold_evidence.json`
 - `outputs/random20/comparisons/` (local visual QA outputs, not tracked in git)
+
+## Model Tracks
+
+### 1) nnUNet 3D (primary)
+
+- Script: `scripts/training/train_nnunet_full.py`
+- Target: strongest segmentation quality and fold-level evidence
+- Monitoring: `scripts/monitor_nnunet.py`, `scripts/export_training_metrics.py`
+
+### 2) 2.5D slice baseline (comparison)
+
+- Script: `scripts/training/train_2d_slice_baseline.py`
+- Purpose: compare speed/efficiency vs 3D track
+- Comparison report: `scripts/reporting/compare_2d_vs_nnunet.py`
+
+This track is kept intentionally, because the project goal includes quality-vs-efficiency analysis, not only one-model training.
 
 ## Environment Setup
 
@@ -121,6 +147,10 @@ python -m streamlit run scripts/web_demo.py --server.address 127.0.0.1 --server.
 ```
 
 If `streamlit` command fails, always use `python -m streamlit ...` in the active conda env.
+
+Demo script path:
+
+- `scripts/web_demo.py`
 
 ## Visual QA and Quantitative Evaluation
 
